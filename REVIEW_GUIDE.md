@@ -287,7 +287,7 @@ direction; review the lab on what it demonstrably does today.
 ## 7. Reproduce it in two minutes
 
 ```bash
-pip install -r requirements.txt   # pulls Yukti from its public repo
+pip install -r requirements.txt   # pulls Yukti from its public repo, pinned by commit hash
 python demo.py                    # the full build-break-govern run, no API keys
 ```
 

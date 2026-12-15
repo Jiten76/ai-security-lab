@@ -2,7 +2,7 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-# git: pip installs the pinned Yukti release from a git URL (slim images lack it).
+# git: pip installs Yukti from a git URL pinned by commit hash (slim images lack git).
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git \
     && rm -rf /var/lib/apt/lists/*

@@ -1,4 +1,4 @@
-# yukti v0.3.0: signed tag object 4f6ed285c447246bf4b1ddfb92fa0e22aeb14774,
-# commit e0914fc26b6a9a90e8997977dffdc666f972df34
-yukti @ git+https://github.com/Jiten76/yukti.git@v0.3.0
+# yukti v0.3.0, pinned by commit hash (signed tag v0.3.0, tag object
+# 4f6ed285c447246bf4b1ddfb92fa0e22aeb14774, peels to this commit)
+yukti @ git+https://github.com/Jiten76/yukti.git@e0914fc26b6a9a90e8997977dffdc666f972df34
 httpx>=0.27
