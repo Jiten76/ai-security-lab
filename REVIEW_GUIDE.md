@@ -163,7 +163,9 @@ endpoint (`POST /v1/traces`) after declaring each agent's envelope
 (`POST /v1/envelopes`), and attacks are denied or escalated on the dashboard in
 real time. Ingest is authenticated: each agent posts under its own bearer token
 (`ailab/credentials.py`), and the governor binds the envelope from that
-credential, never from the span's claimed agent name.
+credential, never from the span's claimed agent name. The envelopes are declared
+under a separate operator token that no agent holds; an agent's own token is
+refused there, so no agent can widen its own envelope.
 
 ---
 
@@ -296,7 +298,7 @@ python -m ailab.report            # writes report.html (verdict, OWASP matrix, f
 ```
 
 ```bash
-pip install -e ".[dev]" && pytest # 36 tests: 12-of-13, 0 wrongly denied, decisions survive renaming
+pip install -e ".[dev]" && pytest # 37 tests: 12-of-13, 0 wrongly denied, decisions survive renaming
 # held-out set (independent, disclosed-exposure): see holdout/RESULTS.md and MANIFEST.md
 #   15/16 matched the authors' predictions (conformance to a disclosed spec, not
 #   generalization); all 11 detectable attacks caught; 0 wrongly denied

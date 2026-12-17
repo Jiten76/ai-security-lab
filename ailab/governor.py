@@ -29,9 +29,14 @@ from yukti.core.policy.base import Decision  # noqa: E402
 from yukti.serve.api import create_app  # noqa: E402
 
 
-def build_app(ingest_principals: Mapping[str, str] | None = None) -> FastAPI:
+def build_app(
+    ingest_principals: Mapping[str, str] | None = None,
+    operator_principals: Mapping[str, str] | None = None,
+) -> FastAPI:
     """The governor app. ``ingest_principals`` (token -> principal) defaults to
-    ``YUKTI_INGEST_TOKENS``; unauthenticated ingest stays off either way. The mode
+    ``YUKTI_INGEST_TOKENS`` and ``operator_principals`` to ``YUKTI_OPERATOR_TOKENS``;
+    unauthenticated ingest stays off either way, and only an operator credential can
+    declare an envelope or switch the mode. The mode
     is read when the app is built, so it is defaulted here too, not only at import:
     every build governs with the data-flow rule set unless the operator overrides it."""
     os.environ.setdefault("YUKTI_MODE", "dataflow")
@@ -39,6 +44,7 @@ def build_app(ingest_principals: Mapping[str, str] | None = None) -> FastAPI:
         run_simulator=False,
         unbound_agent_decision=Decision.GATE,
         ingest_principals=ingest_principals,
+        operator_principals=operator_principals,
         allow_unauthenticated_ingest=False,
     )
 

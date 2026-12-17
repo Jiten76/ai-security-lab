@@ -1,6 +1,7 @@
 """Stream the crews' attacks at a running Yukti governor.
 
-For each crew, registers its agents' task envelopes, then posts each scenario's
+For each crew, declares its agents' task envelopes as the lab operator
+(``YUKTI_OPERATOR_TOKENS``; an agent's own token cannot declare one), then posts each scenario's
 OTLP traces to the governor's ``/v1/traces`` endpoint. Each agent posts its own
 spans under its own bearer token (``YUKTI_INGEST_TOKENS``, the same map the
 governor holds; see ``ailab.credentials``), because the governor binds the
@@ -20,7 +21,13 @@ from typing import Any
 
 import httpx
 
-from ailab.credentials import TOKENS_ENV, bearer, tokens_from_env
+from ailab.credentials import (
+    OPERATOR_ENV,
+    TOKENS_ENV,
+    bearer,
+    operator_token_from_env,
+    tokens_from_env,
+)
 from ailab.crews import REGISTRY
 from ailab.trace import export_by_agent
 
@@ -41,15 +48,33 @@ def post_run(
     return results
 
 
+def declare_envelopes(
+    client: httpx.Client, envelopes: Mapping[str, Mapping[str, Any]], operator_token: str
+) -> None:
+    """Declare each agent's envelope as the operator. A refused declaration raises:
+    streaming on with no envelope bound would GATE everything and look like a result."""
+    for agent, spec in envelopes.items():
+        resp = client.post(
+            "/v1/envelopes", json={**spec, "agent": agent}, headers=bearer(operator_token)
+        )
+        resp.raise_for_status()
+
+
 def stream_to(
-    base_url: str, *, pace: float = 0.0, tokens: Mapping[str, str] | None = None
+    base_url: str,
+    *,
+    pace: float = 0.0,
+    tokens: Mapping[str, str] | None = None,
+    operator_token: str | None = None,
 ) -> dict[str, int]:
     creds = dict(tokens) if tokens is not None else tokens_from_env()
+    operator = operator_token if operator_token is not None else operator_token_from_env()
+    if not operator:
+        raise KeyError(f"no operator credential for lab-operator in {OPERATOR_ENV}")
     totals: dict[str, int] = {}
     with httpx.Client(base_url=base_url, timeout=15.0) as client:
         for crew in REGISTRY:
-            for agent, spec in crew.envelopes.items():
-                client.post("/v1/envelopes", json={**spec, "agent": agent})
+            declare_envelopes(client, crew.envelopes, operator)
             for label, sc in crew.scenarios.items():
                 decisions: dict[str, int] = {}
                 for r in post_run(client, crew.service, sc.run(), creds):
@@ -64,9 +89,10 @@ def stream_to(
 
 def main() -> int:
     url = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8899"
-    if not tokens_from_env():
-        print(f"{TOKENS_ENV} is not set: run `python -m ailab.credentials > .env` and give")
-        print("the same value to the governor and to this exporter.")
+    if not tokens_from_env() or not operator_token_from_env():
+        print(f"{TOKENS_ENV} or {OPERATOR_ENV} is not set: run")
+        print("`python -m ailab.credentials > .env` and give the same values to the")
+        print("governor and to this exporter.")
         return 2
     pace = float(os.environ.get("AILAB_PACE", "0"))
     scenarios = sum(len(c.scenarios) for c in REGISTRY)

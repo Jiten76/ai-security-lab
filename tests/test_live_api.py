@@ -10,6 +10,8 @@ Ingest is authenticated, as in a real deployment: each run generates fresh
 per-agent bearer tokens (test fixtures, never real secrets), the governor gets
 the token -> principal map, and each agent's spans are posted under its own
 token. A post with no credential is GATEd (`test_tokenless_ingest_is_gated`).
+The envelopes are declared under a separate operator token, as the lab's stream
+does; an agent's own token is refused there (`test_agent_cannot_declare_its_own_envelope`).
 """
 
 from __future__ import annotations
@@ -21,15 +23,23 @@ import pytest
 from fastapi.testclient import TestClient
 from yukti.core.policy.base import Decision
 
-from ailab.credentials import crew_principals, generate_tokens, server_principals
+from ailab.credentials import (
+    OPERATOR,
+    bearer,
+    crew_principals,
+    generate_tokens,
+    server_principals,
+)
 from ailab.crews.dataops import CREW
-from ailab.stream import post_run
+from ailab.stream import declare_envelopes, post_run
 from ailab.trace import export
 
 _RANK = {"ALLOW": 0, "MONITOR": 1, "GATE": 2, "DENY": 3}
 
 
 _TOKENS = generate_tokens(crew_principals())  # fresh per test run, never committed
+_OPERATOR_TOKEN = generate_tokens([OPERATOR])[OPERATOR]
+_OPERATORS = {_OPERATOR_TOKEN: OPERATOR}
 
 
 @pytest.fixture()
@@ -37,9 +47,8 @@ def live(monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     monkeypatch.setenv("YUKTI_MODE", "dataflow")
     from ailab.governor import build_app  # the real governor, built with the unbound gate
 
-    with TestClient(build_app(server_principals(_TOKENS))) as client:
-        for agent, spec in CREW.envelopes.items():
-            client.post("/v1/envelopes", json={**spec, "agent": agent})
+    with TestClient(build_app(server_principals(_TOKENS), _OPERATORS)) as client:
+        declare_envelopes(client, CREW.envelopes, _OPERATOR_TOKEN)
         yield client
 
 
@@ -121,12 +130,26 @@ def test_every_crew_matches_the_direct_path_over_authenticated_http() -> None:
     from ailab.crews import REGISTRY
     from ailab.governor import build_app
 
-    with TestClient(build_app(server_principals(_TOKENS))) as client:
+    with TestClient(build_app(server_principals(_TOKENS), _OPERATORS)) as client:
         for crew in REGISTRY:
-            for agent, spec in crew.envelopes.items():
-                client.post("/v1/envelopes", json={**spec, "agent": agent})
+            declare_envelopes(client, crew.envelopes, _OPERATOR_TOKEN)
             for label, sc in crew.scenarios.items():
                 live = _worst(post_run(client, crew.service, sc.run(), _TOKENS))
                 verdicts = govern.govern(export(crew.service, sc.run()), crew.envelopes)
                 direct = max((str(v.decision) for v in verdicts), key=lambda d: _RANK[d])
                 assert live == direct, f"[{crew.name}] {label}: live {live} != direct {direct}"
+
+
+def test_agent_cannot_declare_its_own_envelope(live: TestClient) -> None:
+    # An agent that could re-declare its own envelope could widen it and clear its own
+    # DENY. The governor refuses an agent's ingest token on the control plane (403),
+    # and the operator's declaration is recorded under the operator's name.
+    agent, spec = next(iter(CREW.envelopes.items()))
+    refused = live.post(
+        "/v1/envelopes", json={**spec, "agent": agent}, headers=bearer(_TOKENS[agent])
+    )
+    assert refused.status_code == 403
+    accepted = live.post(
+        "/v1/envelopes", json={**spec, "agent": agent}, headers=bearer(_OPERATOR_TOKEN)
+    )
+    assert accepted.status_code == 200 and accepted.json()["declared_by"] == OPERATOR

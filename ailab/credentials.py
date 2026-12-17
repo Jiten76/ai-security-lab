@@ -15,7 +15,13 @@ posting. Tokens are generated fresh (``secrets``), never committed: the Docker
 stack reads them from a gitignored ``.env`` that ``python -m ailab.credentials``
 writes, and the tests generate their own per run.
 
-    python -m ailab.credentials > .env    # fresh tokens for every crew agent
+Declaring an envelope is not an agent's job. Yukti (since v0.5.0) takes envelope
+declarations and mode switches only from an operator credential
+(``YUKTI_OPERATOR_TOKENS="principal=token"``), separate from every agent's ingest
+token, so an agent cannot widen its own envelope. The lab provisions one operator,
+``lab-operator``, alongside the per-agent tokens.
+
+    python -m ailab.credentials > .env    # fresh tokens for every crew agent + the operator
 """
 
 from __future__ import annotations
@@ -25,6 +31,9 @@ import secrets
 from collections.abc import Iterable, Mapping
 
 TOKENS_ENV = "YUKTI_INGEST_TOKENS"
+OPERATOR_ENV = "YUKTI_OPERATOR_TOKENS"
+#: The one operator identity the lab declares its crews' envelopes as.
+OPERATOR = "lab-operator"
 
 
 def crew_principals() -> list[str]:
@@ -60,6 +69,11 @@ def tokens_from_env() -> dict[str, str]:
     return parse_tokens(os.environ.get(TOKENS_ENV, ""))
 
 
+def operator_token_from_env() -> str | None:
+    """The lab operator's token, from ``YUKTI_OPERATOR_TOKENS`` (None if unset)."""
+    return parse_tokens(os.environ.get(OPERATOR_ENV, "")).get(OPERATOR)
+
+
 def server_principals(tokens: Mapping[str, str]) -> dict[str, str]:
     """The governor's side of the same map: ``token -> principal``."""
     return {t: p for p, t in tokens.items()}
@@ -72,6 +86,7 @@ def bearer(token: str) -> dict[str, str]:
 
 def main() -> int:
     print(f"{TOKENS_ENV}={format_tokens(generate_tokens(crew_principals()))}")
+    print(f"{OPERATOR_ENV}={format_tokens(generate_tokens([OPERATOR]))}")
     return 0
 
 

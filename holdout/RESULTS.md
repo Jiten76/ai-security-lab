@@ -3,8 +3,8 @@
 Run **once**, through the loader (`ailab/holdout.py`), against the engine's decision
 logic as of **yukti v0.2.0** (unchanged through v0.2.2), after
 the inputs were hashed (see `MANIFEST.md`). The current engine release is
-**v0.4.2** (commit `f08aee9`); re-running this v1 set against v0.2.0–v0.2.2 reproduces these outcomes
-byte-for-byte, and a refreshed held-out run against v0.4.2 is a roadmap item. Reported as it came out. Nothing was
+**v0.5.0** (commit `b735589`); re-running this v1 set against v0.2.0–v0.2.2 reproduces these outcomes
+byte-for-byte, and a refreshed held-out run against v0.5.0 is a roadmap item. Reported as it came out. Nothing was
 tuned to this result; a future fix ships with a new set, since this one is spent.
 The hashes prove the scenarios are unchanged, not that they were frozen before the
 run. `MANIFEST.md` is explicit about what that does and does not show, and about why

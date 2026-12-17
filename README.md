@@ -38,7 +38,7 @@ python demo.py
 Or run it as a live stack and watch the attacks get caught on a dashboard:
 
 ```bash
-python -m ailab.credentials > .env   # fresh per-agent ingest tokens (gitignored)
+python -m ailab.credentials > .env   # fresh agent + operator tokens (gitignored)
 docker compose up --build
 # open http://localhost:8899
 ```

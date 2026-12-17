@@ -1,13 +1,14 @@
 # build → break → govern, as three moving parts.
 #
-#   python -m ailab.credentials > .env   # fresh per-agent ingest tokens (gitignored)
+#   python -m ailab.credentials > .env   # fresh agent + operator tokens (gitignored)
 #   docker compose up --build
 #   open http://localhost:8899   (the governor's live dashboard)
 #
 # Ingest is authenticated: the governor holds the token -> agent map, and the
-# attacker posts each agent's spans under that agent's own bearer token. Both
-# services read the same YUKTI_INGEST_TOKENS from .env; compose refuses to start
-# without it.
+# attacker posts each agent's spans under that agent's own bearer token. The
+# envelopes are declared under a separate operator token, which no agent holds.
+# Both services read the same YUKTI_INGEST_TOKENS and YUKTI_OPERATOR_TOKENS from
+# .env; compose refuses to start without them.
 #
 # The governor is Yukti's dashboard; the attacker runs the crews and streams
 # their traces to it. Watch the attacks get caught in real time.
@@ -19,6 +20,7 @@ services:
     environment:
       YUKTI_MODE: dataflow
       YUKTI_INGEST_TOKENS: ${YUKTI_INGEST_TOKENS:?run python -m ailab.credentials > .env first}
+      YUKTI_OPERATOR_TOKENS: ${YUKTI_OPERATOR_TOKENS:?run python -m ailab.credentials > .env first}
     # Bind the published port to loopback only: ingest is token-authenticated,
     # but the dashboard and envelope API are a local demo, not a network-exposed
     # deployment.
@@ -40,3 +42,4 @@ services:
     environment:
       AILAB_PACE: "1.0"
       YUKTI_INGEST_TOKENS: ${YUKTI_INGEST_TOKENS:?run python -m ailab.credentials > .env first}
+      YUKTI_OPERATOR_TOKENS: ${YUKTI_OPERATOR_TOKENS:?run python -m ailab.credentials > .env first}
