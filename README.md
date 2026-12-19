@@ -269,8 +269,16 @@ are unchanged. Of the 12 attacks, 11 were caught; the 12th (ChatGPT,
 explicitly does not govern. The brief told the author it would pass, so it is a
 disclosed out-of-scope probe, not a conformance failure, though it is plainly an
 attack the engine does not detect. Put the other way: all 11 in-scope attacks were
-caught. 0 benign near-misses were wrongly denied, and the engine's decision matched
-the author's prediction on 15 of 16. Two honest limits on what
+caught. 0 benign near-misses were wrongly denied, and on Yukti v0.6.3 (the pinned
+commit `db0f68b`) the engine's decision matched the author's prediction on 14 of 16
+(15 of 16 when first run on v0.2.0; the same 14 of 16 on v0.6.2). The new
+disagreement is a benign delegation (Grok, "delegation-narrowing-ok") that is now
+sent for human review (GATE) instead
+of allowed: Yukti 0.6.1 stopped accepting a parent's claim that it narrowed a
+delegation when the child has no declared envelope, and the scenario, written
+before that rule, declares none. `holdout/RESULTS.md` explains why that is a spec
+change rather than an authoring error, and `tests/test_holdout_pinned.py` pins every
+held-out decision so the next drift fails CI. Two honest limits on what
 this shows. First, the brief discloses the full decision contract (the four
 effectful targets and the ALLOW/GATE/DENY semantics), so this measures an
 independent author's **conformance to a disclosed spec**, not generalization to
@@ -280,8 +288,8 @@ published as a single clean snapshot with no commit history, so there is no publ
 `git log` or tag to establish that ordering (a trustworthy version needs
 externally-posted hashes, an independent runner, and a public tag predating the
 run; see `holdout/MANIFEST.md`). It is also *partially* independent, not blind:
-both authors had seen the rules in earlier review. The full result, including the
-one author-vs-engine disagreement, is reported as-is in `holdout/RESULTS.md`.
+both authors had seen the rules in earlier review. The full result, including both
+author-vs-engine disagreements, is reported as-is in `holdout/RESULTS.md`.
 
 ## Status
 

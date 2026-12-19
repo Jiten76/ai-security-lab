@@ -10,9 +10,9 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
 dependencies = [
-    # yukti v0.6.2, pinned by commit hash (the v0.6.2 release commit; the
-    # signed tag v0.6.2 peels to it)
-    "yukti @ git+https://github.com/Jiten76/yukti.git@b0ff302a1c7663b5a73a2732c2463442bff493ed",
+    # yukti v0.6.3, pinned by commit hash (the v0.6.3 release commit; the
+    # signed tag v0.6.3 peels to it)
+    "yukti @ git+https://github.com/Jiten76/yukti.git@db0f68be83da50964c56072b6fbd171db8b39227",
     "httpx>=0.27",
 ]
 
