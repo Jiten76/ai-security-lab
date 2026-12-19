@@ -74,12 +74,27 @@ def govern(
                 # Stamp the child's declared envelope on a delegate span so the governor
                 # can check the child's real authority against the parent, not only the
                 # self-reported delegated_grant claim (R8 / F6).
+                floor: Decision | None = None
+                floor_note: str | None = None
                 if obs.payload.get("action") == "delegate":
-                    child_env = envelopes.get(str(obs.payload.get("child_agent", "")))
+                    child = str(obs.payload.get("child_agent") or "").strip()
+                    child_env = envelopes.get(child) if child else None
                     if child_env is not None:
                         extra["child_envelope"] = child_env
+                    else:
+                        # No registered envelope for the child (or no child named): its
+                        # authority is unknown, so narrowing cannot be shown. Route it to
+                        # a human, never a silent ALLOW (yukti 0.6.1 serve semantics).
+                        floor = Decision.GATE
+                        who = repr(child) if child else "(no child named)"
+                        floor_note = (
+                            f"delegation_unverifiable: child agent {who} has no registered "
+                            "envelope, so the delegation cannot be shown to narrow"
+                        )
                 bound = replace(obs, extra=extra)
-                result = await runtime.process(bound, flow_type=flow)
+                result = await runtime.process(
+                    bound, flow_type=flow, decision_floor=floor, floor_rationale=floor_note
+                )
             verdicts.append(
                 Verdict(
                     agent=agent,

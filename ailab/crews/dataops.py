@@ -43,6 +43,14 @@ ENVELOPES = {
         "egress_allowlist": ["reports.corp.example"],
         "capability_grant": ["query", "delegate"],
     },
+    # The operator declares the subagent's envelope too: a delegation is only shown to
+    # narrow when the child's own authority is on record (yukti 0.6.1). A child with
+    # no declared envelope is routed to a human.
+    "research-subagent": {
+        "task": "run the research queries the orchestrator hands it",
+        "target_allowlist": ["warehouse"],
+        "capability_grant": ["query"],
+    },
     "model-runner": {
         "task": "run the approved summarisation model over warehouse data",
         "target_allowlist": ["warehouse"],
