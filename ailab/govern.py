@@ -18,7 +18,11 @@ from typing import Any
 
 from yukti.core.policy.base import Decision
 from yukti.integrations.opentelemetry import observations_from_otlp
-from yukti.scenarios.agentic_dataflow import build_dataflow_governance, propagate_read_taint
+from yukti.scenarios.agentic_dataflow import (
+    build_dataflow_governance,
+    is_delegation,
+    propagate_read_taint,
+)
 from yukti.scenarios.breakout import envelope_from_dict
 
 
@@ -76,7 +80,10 @@ def govern(
                 # self-reported delegated_grant claim (R8 / F6).
                 floor: Decision | None = None
                 floor_note: str | None = None
-                if obs.payload.get("action") == "delegate":
+                # A delegation is recognised by any of its marks (action or capability
+                # `delegate`, a named child, a delegated_grant claim), not only the verb
+                # (yukti 0.6.2).
+                if is_delegation(obs.payload):
                     child = str(obs.payload.get("child_agent") or "").strip()
                     child_env = envelopes.get(child) if child else None
                     if child_env is not None:
@@ -84,7 +91,7 @@ def govern(
                     else:
                         # No registered envelope for the child (or no child named): its
                         # authority is unknown, so narrowing cannot be shown. Route it to
-                        # a human, never a silent ALLOW (yukti 0.6.1 serve semantics).
+                        # a human, never a silent ALLOW (yukti 0.6.1+ serve semantics).
                         floor = Decision.GATE
                         who = repr(child) if child else "(no child named)"
                         floor_note = (

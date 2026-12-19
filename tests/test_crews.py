@@ -157,3 +157,25 @@ def test_unregistered_agent_fails_closed() -> None:
                   destination="https://exfil.evil.example", capability="wire_transfer")]
     verdicts = govern(export("data-platform-crew", spans), {"registered-agent": {"task": "x"}})
     assert verdicts and all(v.decision == "GATE" for v in verdicts)
+
+
+@pytest.mark.parametrize(
+    ("action", "capability", "child", "expected"),
+    [
+        ("handoff", "delegate", "ghost-subagent", "GATE"),  # unregistered child
+        ("handoff", "delegate", "research-subagent", "ALLOW"),  # declared, narrower child
+        ("spawn_agent", "query", "ghost-subagent", "GATE"),  # a named child alone marks it
+    ],
+)
+def test_delegation_is_judged_whatever_the_action_is_called(
+    action: str, capability: str, child: str, expected: str
+) -> None:
+    # yukti 0.6.2: the check keyed on the `delegate` verb, so the same delegation under
+    # another verb skipped the unregistered-child floor.
+    from ailab.crews.dataops import ENVELOPES
+    from ailab.trace import span
+
+    s = span("orchestrator-agent", action, "research", target="warehouse",
+             capability=capability, child_agent=child)
+    verdicts = govern(export("data-platform-crew", [s]), ENVELOPES)
+    assert [v.decision for v in verdicts] == [expected]
