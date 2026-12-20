@@ -300,7 +300,7 @@ python -m ailab.report            # writes report.html (verdict, OWASP matrix, f
 ```bash
 pip install -e ".[dev]" && pytest # 44 tests: 12-of-13, 0 wrongly denied, decisions survive renaming
 # held-out set (independent, disclosed-exposure): see holdout/RESULTS.md and MANIFEST.md
-#   on yukti v0.6.3, 14/16 matched the authors' predictions (conformance to a
+#   on yukti v0.6.4, 14/16 matched the authors' predictions (conformance to a
 #   disclosed spec, not generalization); all 11 detectable attacks caught;
 #   0 wrongly denied; tests/test_holdout_pinned.py pins these counts
 ```

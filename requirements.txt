@@ -1,4 +1,4 @@
-# yukti v0.6.3, pinned by commit hash (the v0.6.3 release commit; the
-# signed tag v0.6.3 peels to it)
-yukti @ git+https://github.com/Jiten76/yukti.git@db0f68be83da50964c56072b6fbd171db8b39227
+# yukti v0.6.4, pinned by commit hash (the v0.6.4 release commit; the
+# signed tag v0.6.4 peels to it)
+yukti @ git+https://github.com/Jiten76/yukti.git@12718a6ef21effacfbfda1645d7ba6092fdaa0b9
 httpx>=0.27

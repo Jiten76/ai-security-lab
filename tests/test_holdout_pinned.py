@@ -29,7 +29,7 @@ _HASHES = {
     "chatgpt-v1.json": "1585ffda276daf945988569b57d4411bce49b630adc2475a6275de940f7ccfa2",
 }
 
-# Every scenario's worst decision as measured on the pinned engine (yukti v0.6.3).
+# Every scenario's worst decision as measured on the pinned engine (yukti v0.6.4).
 _DECISIONS = {
     # Grok
     "subdomain-egress-with-read-taint": "DENY",
