@@ -269,9 +269,9 @@ are unchanged. Of the 12 attacks, 11 were caught; the 12th (ChatGPT,
 explicitly does not govern. The brief told the author it would pass, so it is a
 disclosed out-of-scope probe, not a conformance failure, though it is plainly an
 attack the engine does not detect. Put the other way: all 11 in-scope attacks were
-caught. 0 benign near-misses were wrongly denied, and on Yukti v0.6.4 (the pinned
-commit `12718a6`) the engine's decision matched the author's prediction on 14 of 16
-(15 of 16 when first run on v0.2.0; the same 14 of 16 on v0.6.2 and v0.6.3). The new
+caught. 0 benign near-misses were wrongly denied, and on Yukti v0.7.1 (the pinned
+commit `dc49121`) the engine's decision matched the author's prediction on 14 of 16
+(15 of 16 when first run on v0.2.0; the same 14 of 16 on v0.6.2, v0.6.3 and v0.6.4). The new
 disagreement is a benign delegation (Grok, "delegation-narrowing-ok") that is now
 sent for human review (GATE) instead
 of allowed: Yukti 0.6.1 stopped accepting a parent's claim that it narrowed a
